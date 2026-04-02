@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+.pdm-python
+pdm.lock
+*.png

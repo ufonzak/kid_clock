@@ -1,0 +1,18 @@
+[project]
+name = "lucas-clock"
+version = "0.1.0"
+description = "Children's learning clock renderer"
+requires-python = ">=3.12"
+dependencies = [
+    "Pillow>=10.0",
+]
+
+[build-system]
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"
+
+[tool.pdm.scripts]
+clock = "python -m lucas_clock.clock"
+
+[tool.pdm.build]
+package-dir = "src"
