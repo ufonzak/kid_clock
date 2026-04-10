@@ -15,9 +15,10 @@ QUADRANT_LABEL_RADIUS = 370
 
 HOUR_HAND_LENGTH = 330
 HOUR_HAND_WIDTH = 40
-MINUTE_HAND_LENGTH = 550
+MINUTE_HAND_LENGTH = 580
 MINUTE_HAND_WIDTH = 32
 HAND_TAIL_LENGTH = 56
+HAND_BORDER_WIDTH = 4
 CENTER_HUB_RADIUS = 24
 
 DEGREES_PER_HOUR = 30
@@ -27,22 +28,22 @@ MINUTES_PER_REVOLUTION = 60
 MINUTE_DOT_SIZE = 6
 MINUTE_FONT_SIZE = 22
 MINUTE_HIGHLIGHT_FONT_SIZE = 28
-HOUR_FONT_SIZE = 200
+HOUR_FONT_SIZE = 220
 QUADRANT_FONT_SIZE = 30
 
 HOUR_COLORS = {
-    12: "#1a1a2a",   # nearly black
-    1: "#9b30a0",    # purple/magenta
-    2: "#2244aa",    # dark blue
-    3: "#1a1a2a",    # nearly black
+    12: "#dd2222",   # red
+    1: "#2255cc",    # blue
+    2: "#9b30a0",    # purple
+    3: "#1a1a1a",    # black
     4: "#2eaa2e",    # green
     5: "#e87d20",    # orange
     6: "#dd2222",    # red
     7: "#2255cc",    # blue
-    8: "#cc44aa",    # pink/magenta
-    9: "#2eaa2e",    # green
+    8: "#9b30a0",    # purple
+    9: "#1a1a1a",    # black
     10: "#2eaa2e",   # green
-    11: "#dd2222",   # red
+    11: "#e87d20",   # orange
 }
 
 MINUTE_HIGHLIGHT_COLORS = {
@@ -189,6 +190,26 @@ def _draw_quadrant_labels(image):
         image.paste(rotated, (paste_x, paste_y), rotated)
 
 
+def _draw_hand_shape(draw, center_x, half_width, top_y, bottom_y, color):
+    """Draw the rounded-rectangle shape of a clock hand."""
+    cap_radius = half_width
+    draw.rectangle(
+        [center_x - half_width, top_y + cap_radius,
+         center_x + half_width, bottom_y - cap_radius],
+        fill=color,
+    )
+    draw.ellipse(
+        [center_x - half_width, top_y,
+         center_x + half_width, top_y + cap_radius * 2],
+        fill=color,
+    )
+    draw.ellipse(
+        [center_x - half_width, bottom_y - cap_radius * 2,
+         center_x + half_width, bottom_y],
+        fill=color,
+    )
+
+
 def _draw_hand(image, angle_degrees, length, width, color):
     """Draw a clock hand rotated to the given angle."""
     hand_total_height = length + HAND_TAIL_LENGTH
@@ -203,23 +224,9 @@ def _draw_hand(image, angle_degrees, length, width, color):
     bottom_y = hand_center + HAND_TAIL_LENGTH
     cap_radius = half_width
 
-    body_box = [
-        hand_center - half_width, top_y + cap_radius,
-        hand_center + half_width, bottom_y - cap_radius,
-    ]
-    hand_draw.rectangle(body_box, fill=color)
-
-    top_cap = [
-        hand_center - half_width, top_y,
-        hand_center + half_width, top_y + cap_radius * 2,
-    ]
-    hand_draw.ellipse(top_cap, fill=color)
-
-    bottom_cap = [
-        hand_center - half_width, bottom_y - cap_radius * 2,
-        hand_center + half_width, bottom_y,
-    ]
-    hand_draw.ellipse(bottom_cap, fill=color)
+    _draw_hand_shape(hand_draw, hand_center, half_width + HAND_BORDER_WIDTH,
+                     top_y - HAND_BORDER_WIDTH, bottom_y + HAND_BORDER_WIDTH, "white")
+    _draw_hand_shape(hand_draw, hand_center, half_width, top_y, bottom_y, color)
 
     rotated_hand = hand_image.rotate(-angle_degrees, center=(hand_center, hand_center),
                                      resample=Image.BICUBIC, expand=False)
@@ -261,7 +268,6 @@ def render_clock(hours, minutes):
     _draw_minute_dots(draw)
     _draw_minute_numbers(draw)
     _draw_hour_numbers(draw)
-    _draw_quadrant_labels(image)
 
     hour_angle = _compute_hour_angle(hours, minutes)
     minute_angle = _compute_minute_angle(minutes)

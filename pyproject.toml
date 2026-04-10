@@ -13,6 +13,7 @@ build-backend = "pdm.backend"
 
 [tool.pdm.scripts]
 clock = "python -m lucas_clock.clock"
+schedule = "python -m lucas_clock.schedule"
 
 [tool.pdm.build]
 package-dir = "src"
